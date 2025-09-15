@@ -25,9 +25,6 @@ export class LoginForm extends BaseForm {
 
         this.authService.login(loginData).subscribe(
             {
-                next: (value) => {
-                    this.authService.token = value.body.token;
-                },
                 error: (err: HttpErrorResponse) => {
                     this.handleErrorResponse(err);
                 },

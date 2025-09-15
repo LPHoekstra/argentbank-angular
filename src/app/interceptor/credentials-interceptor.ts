@@ -3,6 +3,7 @@ import { inject } from "@angular/core";
 import { Observable } from "rxjs";
 import { AuthService } from "../service/auth.service";
 
+// not used for now
 export function credentialsInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> {
     if (req.withCredentials) {
         const token = inject(AuthService).token;

@@ -13,7 +13,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(
       withFetch(),
-      withInterceptors([credentialsInterceptor, notAuthorizedInterceptor])
+      withInterceptors([notAuthorizedInterceptor])
     )
   ]
 };

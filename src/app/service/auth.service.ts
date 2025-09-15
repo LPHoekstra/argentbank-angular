@@ -5,6 +5,7 @@ import { catchError, tap, throwError } from "rxjs";
 
 @Injectable({ providedIn: "root" })
 export class AuthService {
+    private static readonly AUTH_TOKEN_NAME = "isAuth";
     private static readonly APIURL = `${environment.apiUrl}/user`;
     http = inject(HttpClient);
 
@@ -17,7 +18,16 @@ export class AuthService {
     }
 
     login(loginForm: LoginRequest) {
-        return this.http.post<ApiResponse<LoginResponse>>(AuthService.APIURL + "/login", loginForm);
+        return this.http.post<ApiResponse<null>>(AuthService.APIURL + "/login", loginForm,
+            {
+                withCredentials: true
+            }
+        ).pipe(
+            tap(() => this.isAuthenticated = true),
+            catchError((err) => {
+                return throwError(() => err);
+            })
+        );
     }
 
     /**
@@ -44,17 +54,19 @@ export class AuthService {
     }
 
     clearSession() {
-        localStorage.removeItem("token");
         localStorage.removeItem("user");
         this.isAuthenticated = false;
     }
 
     get token(): string | null {
-        return localStorage.getItem("token");
+        return this.getCookie(AuthService.AUTH_TOKEN_NAME);
     }
 
-    set token(token: string) {
-        localStorage.setItem("token", token);
-        this.isAuthenticated = true;
+    getCookie(name: string): string | null {
+        const match = document.cookie
+            .split("; ")
+            .find(row => row.startsWith(name + "="));
+
+        return match ? match.split("=")[1] : null;
     }
 }
